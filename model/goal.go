@@ -26,9 +26,7 @@ func (g *Goal) DaysLeft() int {
 	if err != nil {
 		return 0
 	}
-	now := time.Now().Truncate(24 * time.Hour)
-	d = d.Truncate(24 * time.Hour)
-	return int(d.Sub(now).Hours() / 24)
+	return daysBetween(time.Now(), d)
 }
 
 func ParseGoals(path string) ([]Goal, error) {

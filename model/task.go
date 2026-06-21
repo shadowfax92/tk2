@@ -59,9 +59,15 @@ func (t *Task) DaysUntilDue() int {
 	if err != nil {
 		return 0
 	}
-	now := time.Now().Truncate(24 * time.Hour)
-	d = d.Truncate(24 * time.Hour)
-	return int(d.Sub(now).Hours() / 24)
+	return daysBetween(time.Now(), d)
+}
+
+// daysBetween returns whole calendar days from a's local date to b's date,
+// comparing date components only (avoids the UTC-truncation off-by-one).
+func daysBetween(a, b time.Time) int {
+	ad := time.Date(a.Year(), a.Month(), a.Day(), 0, 0, 0, 0, time.UTC)
+	bd := time.Date(b.Year(), b.Month(), b.Day(), 0, 0, 0, 0, time.UTC)
+	return int(bd.Sub(ad).Hours() / 24)
 }
 
 func (t *Task) IsActive() bool {

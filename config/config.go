@@ -22,8 +22,8 @@ type Config struct {
 
 type DashboardConfig struct {
 	DueSoonDays   int `toml:"due_soon_days"`
-	MaxNow        int `toml:"max_now"`        // 0 = unlimited
-	MaxNext       int `toml:"max_next"`       // 0 = unlimited
+	MaxNow        int `toml:"max_now"`  // 0 = unlimited
+	MaxNext       int `toml:"max_next"` // 0 = unlimited
 	StaleWarnDays int `toml:"stale_warn_days"`
 	StaleCritDays int `toml:"stale_critical_days"`
 }
