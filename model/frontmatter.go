@@ -19,6 +19,10 @@ func splitFrontmatter(data []byte) (fm, body string, err error) {
 	}
 	fm = content[4 : 4+end]
 	rest := content[4+end+4:]
+	// Consume the closing "---" line's own newline, then the single blank-line
+	// separator buildDoc writes — keeping serialize/parse symmetric so bodies
+	// don't accrue a leading blank line on every round-trip.
+	rest = strings.TrimPrefix(rest, "\n")
 	body = strings.TrimPrefix(rest, "\n")
 	return fm, body, nil
 }

@@ -212,6 +212,21 @@ func (s *Store) Add(title, body, status string, tags []string, due, destDir stri
 	return t, t.SaveTo(t.Path)
 }
 
+// Import writes a task with explicit timestamps (used by `tk migrate`).
+func (s *Store) Import(title, body, status string, tags []string, due string, created, updated time.Time, destDir string) (*model.Task, error) {
+	id, err := s.newID()
+	if err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(destDir, 0755); err != nil {
+		return nil, err
+	}
+	t := &model.Task{ID: id, Title: title, Status: status, Tags: tags, Due: due, Created: created, Updated: updated, Body: body}
+	t.Path = filepath.Join(destDir, model.TaskFilename(model.Slugify(title), id))
+	t.Category, t.Project = s.locate(t.Path)
+	return t, t.SaveTo(t.Path)
+}
+
 func (s *Store) Save(t *model.Task) error {
 	t.Updated = time.Now()
 	return t.SaveTo(t.Path)
