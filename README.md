@@ -32,8 +32,18 @@ Requires Go 1.23+ and [fzf](https://github.com/junegunn/fzf).
 
 ```sh
 cd tk2
-make install      # builds ./tk, copies to ~/.local/bin
+make install      # build + install to GOBIN (replaces your existing tk)
 tk init           # scaffold the tree + write a sample config
+```
+
+`make install` installs into your `GOBIN` (e.g. `~/go/bin`) — the same place an
+existing `tk` usually lives — and **backs up the old binary to `tk.old`** first.
+So you can revert cleanly:
+
+```sh
+make uninstall    # remove the new tk and restore the backed-up old one
+make reinstall    # rebuild + reinstall (keeps the original backup)
+make install PREFIX=~/.local/bin   # or install somewhere else
 ```
 
 ## The `cd` shim (important)
