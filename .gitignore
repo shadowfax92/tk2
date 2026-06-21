@@ -1,0 +1,5 @@
+/tk
+/tk2
+*.test
+*.out
+.DS_Store
