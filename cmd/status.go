@@ -8,8 +8,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// runSetStatus sets one status across explicit ids, or via fzf multi-select when
-// no ids are given.
+// runSetStatus applies status to explicit IDs or fzf-selected visible tasks.
 func runSetStatus(status string, args []string) error {
 	var tasks []*model.Task
 	if len(args) > 0 {
@@ -20,6 +19,11 @@ func runSetStatus(status string, args []string) error {
 		}
 		tasks = pickTasks(fmt.Sprintf("select tasks → %s", status), func(t *model.Task) bool { return t.Status != status })
 	}
+	setStatusForTasks(status, tasks)
+	return nil
+}
+
+func setStatusForTasks(status string, tasks []*model.Task) {
 	for _, t := range tasks {
 		prev := t.Status
 		if err := st.SetStatus(t, status); err != nil {
@@ -28,6 +32,27 @@ func runSetStatus(status string, args []string) error {
 		}
 		fmt.Printf("%s: %s → %s  %s\n", t.ID, prev, status, t.Title)
 	}
+}
+
+// runBacklog parks explicit IDs or promotes selected backlog tasks.
+func runBacklog(args []string) error {
+	if len(args) > 0 {
+		return runSetStatus(model.StatusBacklog, args)
+	}
+	if err := requireFzf(); err != nil {
+		return err
+	}
+	tasks := pickTasksWithBacklog("backlog → todo/next/now (tab to multi-select)", func(t *model.Task) bool {
+		return t.Status == model.StatusBacklog
+	}, true)
+	if len(tasks) == 0 {
+		return nil
+	}
+	status, ok := selectBacklogTarget()
+	if !ok {
+		return nil
+	}
+	setStatusForTasks(status, tasks)
 	return nil
 }
 
@@ -54,6 +79,13 @@ var todoCmd = &cobra.Command{
 	RunE:        func(cmd *cobra.Command, args []string) error { return runSetStatus(model.StatusTodo, args) },
 }
 
+var backlogCmd = &cobra.Command{
+	Use:         "backlog [id...]",
+	Short:       "Park explicit tasks, or promote backlog tasks with fzf",
+	Annotations: map[string]string{"group": "Tasks:"},
+	RunE:        func(cmd *cobra.Command, args []string) error { return runBacklog(args) },
+}
+
 func init() {
-	rootCmd.AddCommand(nowCmd, nextCmd, todoCmd)
+	rootCmd.AddCommand(nowCmd, nextCmd, todoCmd, backlogCmd)
 }
