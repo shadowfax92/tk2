@@ -134,7 +134,7 @@ tk add "title"           capture to inbox   (-c/-p fzf into category/project)
 tk add "x" --now|--next --due 5 --tags api,bug
 
 tk now|next|todo [id…]   set status (no id → fzf multi-select)
-tk backlog [id…]         park ids; no id → fzf backlog → todo/next/now
+tk backlog|bl [id…]      park ids; no id → fzf backlog → todo/next/now
 tk arc [id…]             archive = done/cancel/shelve
 
 tk list                  active tasks  (--status --cat --proj --inbox --due --json)
