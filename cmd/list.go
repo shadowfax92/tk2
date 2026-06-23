@@ -24,25 +24,7 @@ var listCmd = &cobra.Command{
 	Aliases:     []string{"ls", "l"},
 	Annotations: map[string]string{"group": "Views:"},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		filter := func(t *model.Task) bool {
-			if lsStatus != "" && t.Status != lsStatus {
-				return false
-			}
-			if lsCat != "" && t.Category != lsCat {
-				return false
-			}
-			if lsProj != "" && t.Project != lsProj {
-				return false
-			}
-			if lsInbox && t.Category != store.InboxDir {
-				return false
-			}
-			if lsDue && !t.HasDue() {
-				return false
-			}
-			return true
-		}
-		tasks, err := st.List(filter)
+		tasks, err := st.List(listMatchesFlags)
 		if err != nil {
 			return err
 		}
@@ -64,10 +46,32 @@ var listCmd = &cobra.Command{
 }
 
 func init() {
-	listCmd.Flags().StringVar(&lsStatus, "status", "", "Filter by status (todo|next|now)")
+	listCmd.Flags().StringVar(&lsStatus, "status", "", "Filter by status (todo|next|now|backlog)")
 	listCmd.Flags().StringVar(&lsCat, "cat", "", "Filter by category")
 	listCmd.Flags().StringVar(&lsProj, "proj", "", "Filter by project slug")
 	listCmd.Flags().BoolVar(&lsInbox, "inbox", false, "Inbox only")
 	listCmd.Flags().BoolVar(&lsDue, "due", false, "Only tasks with a due date, nearest first")
 	rootCmd.AddCommand(listCmd)
+}
+
+func listMatchesFlags(t *model.Task) bool {
+	if lsStatus == "" && !model.VisibleByDefault(t.Status) {
+		return false
+	}
+	if lsStatus != "" && t.Status != lsStatus {
+		return false
+	}
+	if lsCat != "" && t.Category != lsCat {
+		return false
+	}
+	if lsProj != "" && t.Project != lsProj {
+		return false
+	}
+	if lsInbox && t.Category != store.InboxDir {
+		return false
+	}
+	if lsDue && !t.HasDue() {
+		return false
+	}
+	return true
 }

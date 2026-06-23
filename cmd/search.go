@@ -18,6 +18,9 @@ var searchCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		q := strings.ToLower(strings.Join(args, " "))
 		tasks, err := st.List(func(t *model.Task) bool {
+			if !model.VisibleByDefault(t.Status) {
+				return false
+			}
 			return strings.Contains(strings.ToLower(t.Title), q) ||
 				strings.Contains(strings.ToLower(t.Body), q)
 		})

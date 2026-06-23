@@ -40,6 +40,8 @@ func statusColor(status string) *color.Color {
 		return cyanColor
 	case model.StatusNow:
 		return nowColor
+	case model.StatusBacklog:
+		return dimColor
 	}
 	return color.New(color.Reset)
 }
