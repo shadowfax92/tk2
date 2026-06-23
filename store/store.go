@@ -308,7 +308,9 @@ func (s *Store) EnsureCategory(name string) (string, error) {
 
 // CategoryTaskCount counts active tasks in a category.
 func (s *Store) CategoryTaskCount(name string) int {
-	tasks, _ := s.List(func(t *model.Task) bool { return t.Category == name })
+	tasks, _ := s.List(func(t *model.Task) bool {
+		return t.Category == name && model.VisibleByDefault(t.Status)
+	})
 	return len(tasks)
 }
 

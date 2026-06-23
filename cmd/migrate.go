@@ -133,13 +133,15 @@ func runMigrate(from string, dry bool) error {
 
 func mapOldStatus(old string) (status string, archived bool) {
 	switch old {
+	case model.StatusBacklog:
+		return model.StatusBacklog, false
 	case model.StatusNext:
 		return model.StatusNext, false
 	case model.StatusNow:
 		return model.StatusNow, false
 	case "done", "archived":
 		return model.StatusTodo, true
-	default: // inbox, todo, backlog, active
+	default: // inbox, todo, active
 		return model.StatusTodo, false
 	}
 }

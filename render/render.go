@@ -40,6 +40,8 @@ func statusColor(status string) *color.Color {
 		return cyanColor
 	case model.StatusNow:
 		return nowColor
+	case model.StatusBacklog:
+		return dimColor
 	}
 	return color.New(color.Reset)
 }
@@ -137,6 +139,100 @@ func TaskList(tasks []*model.Task, o Opts) {
 	for _, t := range tasks {
 		fmt.Println(TaskLine(t, o))
 	}
+}
+
+// TaskTree renders tasks grouped by category and project for scan-friendly list output.
+func TaskTree(tasks []*model.Task, o Opts) {
+	treeOpts := o
+	treeOpts.ShowLocation = false
+
+	groups := map[taskTreeLocation]*taskTreeGroup{}
+	for _, t := range tasks {
+		location := taskTreeLocation{category: t.Category, root: t.Category == ""}
+		g := groups[location]
+		if g == nil {
+			g = &taskTreeGroup{projects: map[string][]*model.Task{}}
+			groups[location] = g
+		}
+		if t.Project == "" {
+			g.direct = append(g.direct, t)
+			continue
+		}
+		g.projects[t.Project] = append(g.projects[t.Project], t)
+	}
+
+	for _, location := range sortedTreeLocations(groups) {
+		fmt.Println(boldColor.Sprint(location.label()))
+		g := groups[location]
+		projects := sortedKeys(g.projects)
+		totalChildren := len(projects) + len(g.direct)
+		childIndex := 0
+
+		for _, project := range projects {
+			childIndex++
+			lastProject := childIndex == totalChildren
+			fmt.Printf("%s %s\n", branch(lastProject), cyanColor.Sprint(project))
+			for i, t := range g.projects[project] {
+				lastTask := i == len(g.projects[project])-1
+				fmt.Printf("%s%s %s\n", trunk(lastProject), branch(lastTask), TaskLine(t, treeOpts))
+			}
+		}
+		for _, t := range g.direct {
+			childIndex++
+			fmt.Printf("%s %s\n", branch(childIndex == totalChildren), TaskLine(t, treeOpts))
+		}
+	}
+}
+
+type taskTreeGroup struct {
+	direct   []*model.Task
+	projects map[string][]*model.Task
+}
+
+type taskTreeLocation struct {
+	category string
+	root     bool
+}
+
+func (l taskTreeLocation) label() string {
+	if l.root {
+		return "./"
+	}
+	return l.category
+}
+
+func sortedTreeLocations(m map[taskTreeLocation]*taskTreeGroup) []taskTreeLocation {
+	keys := make([]taskTreeLocation, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		return keys[i].label() < keys[j].label()
+	})
+	return keys
+}
+
+func sortedKeys[T any](m map[string]T) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func branch(last bool) string {
+	if last {
+		return "└─"
+	}
+	return "├─"
+}
+
+func trunk(last bool) string {
+	if last {
+		return "   "
+	}
+	return "│  "
 }
 
 func TaskJSON(tasks []*model.Task) error {

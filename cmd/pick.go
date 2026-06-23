@@ -24,6 +24,9 @@ var pickCmd = &cobra.Command{
 	Annotations: map[string]string{"group": "Interactive:"},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		base := func(t *model.Task) bool {
+			if !model.VisibleByDefault(t.Status) {
+				return false
+			}
 			if pickProj != "" && t.Project != pickProj {
 				return false
 			}

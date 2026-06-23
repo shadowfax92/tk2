@@ -22,7 +22,7 @@ var rootCmd = &cobra.Command{
 	Short: "Terminal task manager backed by a markdown filesystem",
 	Long: "tk — terminal-first task manager. The filesystem is the database:\n" +
 		"folders are categories, PRJ_ folders are projects, tasks are markdown files.\n" +
-		"Bare `tk` shows your dashboard. Status flows: todo → next → now → archive.",
+		"Bare `tk` shows your dashboard. Status flows: todo → next → now; backlog parks work.",
 	SilenceUsage: true,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		var err error

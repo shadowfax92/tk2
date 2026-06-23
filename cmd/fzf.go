@@ -62,10 +62,13 @@ func resolveArgs(args []string) []*model.Task {
 	return tasks
 }
 
-// pickTasks shows an fzf multi-select over active tasks (optionally filtered)
-// and returns the chosen tasks.
 func pickTasks(prompt string, filter func(*model.Task) bool) []*model.Task {
-	tasks, _ := st.List(filter)
+	return pickTasksWithBacklog(prompt, filter, false)
+}
+
+// pickTasksWithBacklog keeps parked tasks hidden except for the dedicated backlog flow.
+func pickTasksWithBacklog(prompt string, filter func(*model.Task) bool, includeBacklog bool) []*model.Task {
+	tasks, _ := st.List(taskPickerFilter(filter, includeBacklog))
 	if len(tasks) == 0 {
 		fmt.Fprintln(os.Stderr, "No matching tasks.")
 		return nil
@@ -92,6 +95,15 @@ func pickTasks(prompt string, filter func(*model.Task) bool) []*model.Task {
 		}
 	}
 	return out
+}
+
+func taskPickerFilter(filter func(*model.Task) bool, includeBacklog bool) func(*model.Task) bool {
+	return func(t *model.Task) bool {
+		if !includeBacklog && !model.VisibleByDefault(t.Status) {
+			return false
+		}
+		return filter == nil || filter(t)
+	}
 }
 
 // selectCategory fzf-picks a category; typing a new name creates it. Returns the
@@ -154,7 +166,15 @@ func selectProject() (*model.Project, bool) {
 }
 
 func selectStatus() (string, bool) {
-	sel, ok := fzfSelect(strings.Join(model.StatusOrder, "\n"), false, "--header", "set status")
+	return selectStatusFrom(model.StatusChoices, "set status")
+}
+
+func selectBacklogTarget() (string, bool) {
+	return selectStatusFrom(model.BacklogTargetStatuses, "move backlog to")
+}
+
+func selectStatusFrom(statuses []string, header string) (string, bool) {
+	sel, ok := fzfSelect(strings.Join(statuses, "\n"), false, "--header", header)
 	if !ok {
 		return "", false
 	}

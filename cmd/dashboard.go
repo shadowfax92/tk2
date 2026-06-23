@@ -42,7 +42,7 @@ func dashboard() error {
 	}
 
 	dueTasks, _ := st.List(func(t *model.Task) bool {
-		return inScope(t) && t.HasDue() && t.DaysUntilDue() <= cfg.Dashboard.DueSoonDays
+		return inScope(t) && model.VisibleByDefault(t.Status) && t.HasDue() && t.DaysUntilDue() <= cfg.Dashboard.DueSoonDays
 	})
 	if len(dueTasks) > 0 {
 		sort.SliceStable(dueTasks, func(i, j int) bool { return dueTasks[i].DaysUntilDue() < dueTasks[j].DaysUntilDue() })
@@ -99,7 +99,9 @@ func dashboard() error {
 		fmt.Println()
 	}
 
-	all, _ := st.List(inScope)
+	all, _ := st.List(func(t *model.Task) bool {
+		return inScope(t) && model.VisibleByDefault(t.Status)
+	})
 	counts := map[string]int{}
 	inbox := 0
 	for _, t := range all {

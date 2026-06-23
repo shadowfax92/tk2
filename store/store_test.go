@@ -95,6 +95,19 @@ func TestArchiveLeavesActive(t *testing.T) {
 	}
 }
 
+func TestCategoryTaskCountExcludesBacklog(t *testing.T) {
+	s := newTestStore(t)
+	if _, err := s.Add("visible", "", model.StatusTodo, nil, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Add("parked", "", model.StatusBacklog, nil, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.CategoryTaskCount(InboxDir); got != 1 {
+		t.Fatalf("category task count = %d, want 1", got)
+	}
+}
+
 func TestProjects(t *testing.T) {
 	s := newTestStore(t)
 	if _, err := s.AddProject("work", "API Rewrite", model.ProjectStatusNext); err != nil {

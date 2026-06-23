@@ -17,7 +17,7 @@ desyncs.
 - **Zero-decision capture** — `tk add "thing"` drops it in `inbox/`. Triage later.
 - **Folders = organization** — categories are top-level dirs, projects are
   `PRJ_*` dirs. Create them freely; `cd` in and dump notes/assets beside the work.
-- **Tiny status set** — `todo → next → now`. Finishing = `tk arc` (archive).
+- **Tiny status set** — `todo → next → now`; `backlog` parks work outside planning.
 - **Focus mode** — `tk focus` scopes the dashboard to a few categories/projects
   for the morning; auto-resets at end of day (or after `--for 3h`).
 - **fzf everywhere** — `tk pick` is a looping picker; every selection is fuzzy.
@@ -134,6 +134,7 @@ tk add "title"           capture to inbox   (-c/-p fzf into category/project)
 tk add "x" --now|--next --due 5 --tags api,bug
 
 tk now|next|todo [id…]   set status (no id → fzf multi-select)
+tk backlog|bl [id…]      park ids; no id → fzf backlog → todo/next/now
 tk arc [id…]             archive = done/cancel/shelve
 
 tk list                  active tasks  (--status --cat --proj --inbox --due --json)
@@ -142,7 +143,7 @@ tk show <id>             print a task file
 tk edit [id]             open in $EDITOR
 
 tk pick                  looping fzf picker w/ inline actions
-tk plan                  multi-select todo/next → now
+tk plan                  multi-select todo/next → now (backlog excluded)
 
 tk focus                 scope dashboard to cats/projects (--for 3h | clear | status)
 tk cd [-p|-c]            print a project/category path (use the shim)
@@ -161,7 +162,7 @@ tk migrate --from <old>  import from the original tk (--dry-run to preview)
 ---
 id: kzf
 title: Build X for the Z release
-status: todo          # todo | next | now
+status: todo          # todo | next | now | backlog
 due: 2026-06-25       # optional
 tags: [api, auth]     # optional
 created: 2026-06-20T10:30:00-07:00

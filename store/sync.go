@@ -131,8 +131,9 @@ letters) with YAML frontmatter: id, title, status, due, tags, created, updated.
 - Top-level folders are **categories**; ` + "`PRJ_*`" + ` folders are **projects**
   (their ` + "`_index.md`" + ` holds project metadata + notes).
 - ` + "`inbox/`" + ` is capture, ` + "`archive/`" + ` is done/shelved, ` + "`weeks/`" + ` holds daily notes.
-- A task's status is one of: ` + "`todo`, `next`, `now`" + `. Category/project are the
+- A task's status is one of: ` + "`todo`, `next`, `now`, `backlog`" + `. Category/project are the
   file's location, never frontmatter.
+- ` + "`backlog`" + ` parks tasks outside normal plan/archive pickers; use ` + "`tk backlog`" + ` to promote them.
 - Completing a task = moving it to ` + "`archive/`" + `.
 
 Prefer the ` + "`tk`" + ` CLI to add/move/archive tasks; if you edit or move files

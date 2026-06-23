@@ -10,15 +10,44 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Live statuses. inbox and archive are folders (locations), not statuses.
+// Task statuses; backlog is parked outside the active planning flow.
 const (
-	StatusTodo = "todo"
-	StatusNext = "next"
-	StatusNow  = "now"
+	StatusTodo    = "todo"
+	StatusNext    = "next"
+	StatusNow     = "now"
+	StatusBacklog = "backlog"
 )
 
 // StatusOrder is the natural promotion flow: todo -> next -> now.
 var StatusOrder = []string{StatusTodo, StatusNext, StatusNow}
+
+var StatusChoices = []string{StatusTodo, StatusNext, StatusNow, StatusBacklog}
+
+var BacklogTargetStatuses = []string{StatusTodo, StatusNext, StatusNow}
+
+func statusIn(status string, statuses []string) bool {
+	for _, s := range statuses {
+		if status == s {
+			return true
+		}
+	}
+	return false
+}
+
+// StatusCanBeSet reports whether status is one of the task statuses the CLI offers.
+func StatusCanBeSet(status string) bool {
+	return statusIn(status, StatusChoices)
+}
+
+// BacklogTargetStatus reports whether backlog items can be promoted to status.
+func BacklogTargetStatus(status string) bool {
+	return statusIn(status, BacklogTargetStatuses)
+}
+
+// VisibleByDefault reports whether status belongs in everyday task views.
+func VisibleByDefault(status string) bool {
+	return status != StatusBacklog
+}
 
 // StatusRank orders statuses for display (now first).
 func StatusRank(s string) int {
@@ -29,8 +58,10 @@ func StatusRank(s string) int {
 		return 1
 	case StatusTodo:
 		return 2
+	case StatusBacklog:
+		return 3
 	}
-	return 3
+	return 4
 }
 
 // Task is a single markdown file. Category/Project/Path are derived from the
