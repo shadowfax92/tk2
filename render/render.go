@@ -139,6 +139,80 @@ func TaskList(tasks []*model.Task, o Opts) {
 	}
 }
 
+// TaskTree renders tasks grouped by category and project for scan-friendly list output.
+func TaskTree(tasks []*model.Task, o Opts) {
+	treeOpts := o
+	treeOpts.ShowLocation = false
+
+	groups := map[string]*taskTreeGroup{}
+	for _, t := range tasks {
+		category := t.Category
+		if category == "" {
+			category = "root"
+		}
+		g := groups[category]
+		if g == nil {
+			g = &taskTreeGroup{projects: map[string][]*model.Task{}}
+			groups[category] = g
+		}
+		if t.Project == "" {
+			g.direct = append(g.direct, t)
+			continue
+		}
+		g.projects[t.Project] = append(g.projects[t.Project], t)
+	}
+
+	for _, category := range sortedKeys(groups) {
+		fmt.Println(boldColor.Sprint(category))
+		g := groups[category]
+		projects := sortedKeys(g.projects)
+		totalChildren := len(projects) + len(g.direct)
+		childIndex := 0
+
+		for _, project := range projects {
+			childIndex++
+			lastProject := childIndex == totalChildren
+			fmt.Printf("%s %s\n", branch(lastProject), cyanColor.Sprint(project))
+			for i, t := range g.projects[project] {
+				lastTask := i == len(g.projects[project])-1
+				fmt.Printf("%s%s %s\n", trunk(lastProject), branch(lastTask), TaskLine(t, treeOpts))
+			}
+		}
+		for _, t := range g.direct {
+			childIndex++
+			fmt.Printf("%s %s\n", branch(childIndex == totalChildren), TaskLine(t, treeOpts))
+		}
+	}
+}
+
+type taskTreeGroup struct {
+	direct   []*model.Task
+	projects map[string][]*model.Task
+}
+
+func sortedKeys[T any](m map[string]T) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func branch(last bool) string {
+	if last {
+		return "└─"
+	}
+	return "├─"
+}
+
+func trunk(last bool) string {
+	if last {
+		return "   "
+	}
+	return "│  "
+}
+
 func TaskJSON(tasks []*model.Task) error {
 	type jsonTask struct {
 		ID       string   `json:"id"`
