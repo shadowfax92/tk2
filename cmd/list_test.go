@@ -63,6 +63,30 @@ func TestListCommandKeepsFlatJSONOutput(t *testing.T) {
 	}
 }
 
+func TestListCommandDueKeepsFlatNearestFirstOutput(t *testing.T) {
+	s := setupListTest(t)
+	writeTaskWithDue(t, s.CategoryDir("alpha"), "aaa", "Later", "Later", model.StatusTodo, time.Now().AddDate(0, 0, 10).Format("2006-01-02"))
+	writeTaskWithDue(t, s.CategoryDir("zulu"), "bbb", "Soon", "Soon", model.StatusTodo, time.Now().AddDate(0, 0, 1).Format("2006-01-02"))
+	lsDue = true
+
+	out := captureStdout(t, func() {
+		if err := listCmd.RunE(listCmd, nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	assertOutputContainsInOrder(t, out,
+		"bbb [todo] Soon",
+		"aaa [todo] Later",
+	)
+	if strings.Contains(out, "└") {
+		t.Fatalf("due output used tree glyphs: %q", out)
+	}
+	if !strings.Contains(out, "‹zulu›") || !strings.Contains(out, "‹alpha›") {
+		t.Fatalf("due output omitted location annotations: %q", out)
+	}
+}
+
 func TestListCommandEmptyOutput(t *testing.T) {
 	setupListTest(t)
 
@@ -110,6 +134,11 @@ func setupListTest(t *testing.T) *store.Store {
 
 func writeTask(t *testing.T, dir, id, slug, title, status string) {
 	t.Helper()
+	writeTaskWithDue(t, dir, id, slug, title, status, "")
+}
+
+func writeTaskWithDue(t *testing.T, dir, id, slug, title, status, due string) {
+	t.Helper()
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -118,6 +147,7 @@ func writeTask(t *testing.T, dir, id, slug, title, status string) {
 		ID:      id,
 		Title:   title,
 		Status:  status,
+		Due:     due,
 		Created: now,
 		Updated: now,
 	}
