@@ -77,6 +77,30 @@ func TestAdvanceDemote(t *testing.T) {
 	}
 }
 
+func TestBacklogStatusRelationships(t *testing.T) {
+	backlog := &Task{Status: StatusBacklog}
+	if backlog.IsActive() {
+		t.Error("backlog should not be active")
+	}
+	if StatusRank(StatusBacklog) <= StatusRank(StatusTodo) {
+		t.Error("backlog should sort after todo")
+	}
+	if Advance(StatusBacklog) != "" || Demote(StatusBacklog) != "" {
+		t.Error("backlog should not be in the promotion flow")
+	}
+	if !StatusCanBeSet(StatusBacklog) {
+		t.Error("backlog should be selectable as a status")
+	}
+	if BacklogTargetStatus(StatusBacklog) {
+		t.Error("backlog should not be a promotion target")
+	}
+	for _, status := range []string{StatusTodo, StatusNext, StatusNow} {
+		if !BacklogTargetStatus(status) {
+			t.Fatalf("%s should be a backlog promotion target", status)
+		}
+	}
+}
+
 func TestSubTaskStats(t *testing.T) {
 	task := &Task{Body: "- [ ] a\n- [x] b\n- [X] c\nnope\n"}
 	total, done := task.SubTaskStats()
