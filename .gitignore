@@ -2,4 +2,5 @@
 /tk2
 *.test
 *.out
+.llm/
 .DS_Store

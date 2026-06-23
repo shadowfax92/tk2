@@ -58,7 +58,7 @@ var listCmd = &cobra.Command{
 			fmt.Println("No tasks.")
 			return nil
 		}
-		render.TaskList(tasks, renderOpts(true))
+		render.TaskTree(tasks, renderOpts(true))
 		return nil
 	},
 }
