@@ -1,12 +1,19 @@
 package cmd
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/nickhudkins/tk2/config"
 	"github.com/nickhudkins/tk2/model"
 	"github.com/nickhudkins/tk2/store"
 )
+
+func TestBacklogCommandHasTwoLetterAlias(t *testing.T) {
+	if !slices.Contains(backlogCmd.Aliases, "bl") {
+		t.Fatalf("aliases = %v, want bl", backlogCmd.Aliases)
+	}
+}
 
 func TestTaskPickerFilterHidesBacklogByDefault(t *testing.T) {
 	todo := &model.Task{Status: model.StatusTodo}

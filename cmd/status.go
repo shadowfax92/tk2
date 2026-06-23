@@ -82,6 +82,7 @@ var todoCmd = &cobra.Command{
 var backlogCmd = &cobra.Command{
 	Use:         "backlog [id...]",
 	Short:       "Park explicit tasks, or promote backlog tasks with fzf",
+	Aliases:     []string{"bl"},
 	Annotations: map[string]string{"group": "Tasks:"},
 	RunE:        func(cmd *cobra.Command, args []string) error { return runBacklog(args) },
 }
