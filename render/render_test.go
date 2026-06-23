@@ -47,6 +47,22 @@ func TestTaskTreeRendersInboxWithoutLocationAnnotation(t *testing.T) {
 	}
 }
 
+func TestTaskTreeKeepsRootTasksSeparateFromRootCategory(t *testing.T) {
+	out := captureOutput(t, func() {
+		TaskTree([]*model.Task{
+			task("aaa", "Loose root task", model.StatusTodo, "", ""),
+			task("bbb", "Root category task", model.StatusTodo, "root", ""),
+		}, Opts{})
+	})
+
+	assertContainsInOrder(t, out,
+		"./\n",
+		"└─ aaa [todo] Loose root task\n",
+		"root\n",
+		"└─ bbb [todo] Root category task\n",
+	)
+}
+
 func task(id, title, status, category, project string) *model.Task {
 	now := time.Now()
 	return &model.Task{

@@ -144,16 +144,13 @@ func TaskTree(tasks []*model.Task, o Opts) {
 	treeOpts := o
 	treeOpts.ShowLocation = false
 
-	groups := map[string]*taskTreeGroup{}
+	groups := map[taskTreeLocation]*taskTreeGroup{}
 	for _, t := range tasks {
-		category := t.Category
-		if category == "" {
-			category = "root"
-		}
-		g := groups[category]
+		location := taskTreeLocation{category: t.Category, root: t.Category == ""}
+		g := groups[location]
 		if g == nil {
 			g = &taskTreeGroup{projects: map[string][]*model.Task{}}
-			groups[category] = g
+			groups[location] = g
 		}
 		if t.Project == "" {
 			g.direct = append(g.direct, t)
@@ -162,9 +159,9 @@ func TaskTree(tasks []*model.Task, o Opts) {
 		g.projects[t.Project] = append(g.projects[t.Project], t)
 	}
 
-	for _, category := range sortedKeys(groups) {
-		fmt.Println(boldColor.Sprint(category))
-		g := groups[category]
+	for _, location := range sortedTreeLocations(groups) {
+		fmt.Println(boldColor.Sprint(location.label()))
+		g := groups[location]
 		projects := sortedKeys(g.projects)
 		totalChildren := len(projects) + len(g.direct)
 		childIndex := 0
@@ -188,6 +185,29 @@ func TaskTree(tasks []*model.Task, o Opts) {
 type taskTreeGroup struct {
 	direct   []*model.Task
 	projects map[string][]*model.Task
+}
+
+type taskTreeLocation struct {
+	category string
+	root     bool
+}
+
+func (l taskTreeLocation) label() string {
+	if l.root {
+		return "./"
+	}
+	return l.category
+}
+
+func sortedTreeLocations(m map[taskTreeLocation]*taskTreeGroup) []taskTreeLocation {
+	keys := make([]taskTreeLocation, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		return keys[i].label() < keys[j].label()
+	})
+	return keys
 }
 
 func sortedKeys[T any](m map[string]T) []string {
